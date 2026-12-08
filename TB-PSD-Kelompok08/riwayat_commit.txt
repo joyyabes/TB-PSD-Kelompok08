@@ -1,0 +1,8 @@
+* 5ff2fa3 feat: selesaikan modul F1-F8, bukti uji, dan laporan akhir
+* 6722410 feat: menyelesaikan f6-f8
+* e5fcea1 feat: menambahkan dokumentasi di README.txt
+* 2c672f4 feat: lengkapi seluruh modul dan program utama
+* c73ca12 feat: implementasi buku
+* 0285073 feat: implementasi modul anggota
+* ba629ca feat: update file sipus.h
+* 825244c Upload source code dan dokumentasi Tugas Besar
