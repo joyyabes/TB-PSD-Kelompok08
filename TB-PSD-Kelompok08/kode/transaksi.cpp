@@ -1,4 +1,4 @@
-// transaksi.cpp - Implementasi Modul Transaksi (F3: Peminjaman & F4: Pengembalian)
+// transaksi.cpp - Implementasi Modul Transaksi (F3: Pinjam, F4: Kembali, F8: Rekursi Transaksi)
 #include <iostream>
 #include <iomanip>
 #include <sstream>
@@ -236,4 +236,87 @@ void tampilTransaksi(const DaftarTransaksi& t, bool hanyaAktif) {
     }
     cout << "---------------------------------------------------------------------------------------------\n";
     cout << "Total transaksi tersimpan: " << t.n << " | Kapasitas array dinamis: " << t.kapasitas << "\n";
+}
+
+// ============================================================================
+// F8: FUNGSI REKURSIF TOTAL DENDA & RIWAYAT TRANSAKSI SEORANG ANGGOTA
+// ============================================================================
+
+// 1. Menghitung total denda seluruh transaksi secara rekursif
+int totalDendaRekursif(const Transaksi arr[], int n) {
+    if (n <= 0) {
+        return 0; // Basis: tidak ada elemen tersisa
+    }
+    return arr[n - 1].denda + totalDendaRekursif(arr, n - 1);
+}
+
+// 2. Menghitung jumlah riwayat transaksi milik seorang anggota secara rekursif
+int hitungRiwayatAnggotaRekursif(const Transaksi arr[], int indeks, int n,
+                                 const string& idAnggota) {
+    if (indeks >= n) {
+        return 0; // Basis: seluruh elemen array telah diperiksa
+    }
+    int cocok = (arr[indeks].idAnggota == idAnggota) ? 1 : 0;
+    return cocok + hitungRiwayatAnggotaRekursif(arr, indeks + 1, n, idAnggota);
+}
+
+// 3. Menghitung total akumulasi denda khusus seorang anggota secara rekursif
+int totalDendaAnggotaRekursif(const Transaksi arr[], int indeks, int n,
+                               const string& idAnggota) {
+    if (indeks >= n) {
+        return 0; // Basis: akhir array transaksi tercapai
+    }
+    int dendaIni = (arr[indeks].idAnggota == idAnggota) ? arr[indeks].denda : 0;
+    return dendaIni + totalDendaAnggotaRekursif(arr, indeks + 1, n, idAnggota);
+}
+
+// 4. Mencetak baris riwayat transaksi seorang anggota secara kronologis (rekursi ekor)
+void cetakRiwayatAnggotaRekursif(const Transaksi arr[], int indeks, int n,
+                                  const string& idAnggota) {
+    if (indeks >= n) {
+        return; // Basis: selesai menelusuri seluruh array
+    }
+    if (arr[indeks].idAnggota == idAnggota) {
+        cout << left
+             << setw(7)  << arr[indeks].nomor
+             << setw(11) << arr[indeks].kodeBuku
+             << setw(14) << formatTanggal(arr[indeks].tglPinjam)
+             << setw(14) << formatTanggal(arr[indeks].tglKembali)
+             << setw(16) << (arr[indeks].selesai ? "Dikembalikan" : "Dipinjam")
+             << setw(12) << arr[indeks].denda << "\n";
+    }
+    cetakRiwayatAnggotaRekursif(arr, indeks + 1, n, idAnggota);
+}
+
+void tampilRiwayatAnggota(const DaftarTransaksi& t, const DaftarAnggota& a,
+                          const string& idAnggota) {
+    const Anggota* ag = cariAnggotaConst(a, idAnggota);
+    if (ag == nullptr) {
+        cout << ">> Anggota dengan ID " << idAnggota << " tidak ditemukan.\n";
+        return;
+    }
+
+    cout << "\n=== Riwayat Transaksi Anggota: " << ag->id << " - " << ag->nama
+         << " (" << ag->prodi << ") ===\n";
+    cout << "-------------------------------------------------------------------------------\n";
+    cout << left
+         << setw(7)  << "No"
+         << setw(11) << "Kode Bk"
+         << setw(14) << "Tgl Pinjam"
+         << setw(14) << "Tgl Kembali"
+         << setw(16) << "Status"
+         << setw(12) << "Denda (Rp)" << "\n";
+    cout << "-------------------------------------------------------------------------------\n";
+
+    int jmlRiwayat = hitungRiwayatAnggotaRekursif(t.data, 0, t.n, idAnggota);
+    if (jmlRiwayat == 0) {
+        cout << "Anggota ini belum memiliki riwayat peminjaman.\n";
+    } else {
+        cetakRiwayatAnggotaRekursif(t.data, 0, t.n, idAnggota);
+    }
+
+    int dendaAnggota = totalDendaAnggotaRekursif(t.data, 0, t.n, idAnggota);
+    cout << "-------------------------------------------------------------------------------\n";
+    cout << "Total transaksi anggota : " << jmlRiwayat << " transaksi\n";
+    cout << "Total denda anggota     : Rp" << dendaAnggota << "\n";
 }

@@ -1,4 +1,4 @@
-// sipus.h - Definisi konstanta, tipe data (struct), dan prototipe fungsi SiPus (F1 - F5)
+// sipus.h - Definisi konstanta, tipe data (struct), dan prototipe fungsi SiPus (F1 - F8 + File I/O)
 #ifndef SIPUS_H
 #define SIPUS_H
 
@@ -88,8 +88,12 @@ void tampilBuku(const DaftarBuku& d);
 // F5: Pencarian berdasarkan potongan judul (case-insensitive) & binary search rekursif kode
 string keHurufKecil(const string& teks);
 void cariJudul(const DaftarBuku& d, const string& kata);
-void urutkanKode(DaftarBuku& d);
 int binarySearchKode(const Buku arr[], int kiri, int kanan, const string& kode);
+
+// F6: Pengurutan manual (menukar record utuh, tanpa std::sort)
+void urutkanKode(DaftarBuku& d);
+void urutkanJudul(DaftarBuku& d);
+void urutkanDipinjam(DaftarBuku& d);
 
 // ============================================================================
 // MODUL ANGGOTA (Mahasiswa B: Noel Tavaota Raya Duha - F2)
@@ -120,13 +124,29 @@ bool kembalikanBuku(DaftarTransaksi& t, DaftarBuku& b, DaftarAnggota& a,
                     int nomor, const Tanggal& tgl);
 const Transaksi* cariTransaksiConst(const DaftarTransaksi& t, int nomor);
 void tampilTransaksi(const DaftarTransaksi& t, bool hanyaAktif = false);
+
+// F8: Fungsi rekursif pada array of struct Transaksi
 int totalDendaRekursif(const Transaksi arr[], int n);
+int hitungRiwayatAnggotaRekursif(const Transaksi arr[], int indeks, int n,
+                                 const string& idAnggota);
+int totalDendaAnggotaRekursif(const Transaksi arr[], int indeks, int n,
+                               const string& idAnggota);
+void cetakRiwayatAnggotaRekursif(const Transaksi arr[], int indeks, int n,
+                                  const string& idAnggota);
+void tampilRiwayatAnggota(const DaftarTransaksi& t, const DaftarAnggota& a,
+                          const string& idAnggota);
 
 // ============================================================================
-// MODUL LAPORAN (Mahasiswa B: Noel Tavaota Raya Duha - F7)
+// MODUL LAPORAN & PENYIMPANAN BERKAS (Mahasiswa B & Tim - F7 + Fitur Tambahan)
 // ============================================================================
 void isiRekap(const DaftarTransaksi& t, const DaftarBuku& b,
               int rekap[][JML_BULAN]);
 void tampilRekap(const int rekap[][JML_BULAN], const string namaKategori[]);
+
+// Fitur Tambahan 3.1a: Penyimpanan & pemuatan data ke/dari berkas teks (<fstream>)
+bool simpanSemuaData(const DaftarBuku& b, const DaftarAnggota& a,
+                     const DaftarTransaksi& t, const string& prefix = "sipus_data");
+bool muatSemuaData(DaftarBuku& b, DaftarAnggota& a,
+                   DaftarTransaksi& t, const string& prefix = "sipus_data");
 
 #endif // SIPUS_H

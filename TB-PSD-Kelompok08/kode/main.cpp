@@ -1,4 +1,4 @@
-// main.cpp - Program Utama SiPus (Integrasi F1 - F5)
+// main.cpp - Program Utama SiPus (Integrasi Lengkap F1 - F8 & Penyimpanan Berkas <fstream>)
 #include <iostream>
 #include <iomanip>
 #include <limits>
@@ -258,6 +258,112 @@ static void menuCariBuku(DaftarBuku& buku) {
     } while (pilih != 0);
 }
 
+// ============================================================================
+// MENU F6: PENGURUTAN BUKU MANUAL
+// ============================================================================
+static void menuUrutkanBuku(DaftarBuku& buku) {
+    if (buku.n == 0) {
+        cout << ">> Daftar buku masih kosong.\n";
+        return;
+    }
+
+    int pilih;
+    do {
+        cout << "\n--- Menu Urutkan Buku (F6 - Manual Selection Sort) ---\n"
+             << "1. Urutkan Berdasarkan Kode Buku (A - Z)\n"
+             << "2. Urutkan Berdasarkan Judul Buku (A - Z)\n"
+             << "3. Urutkan Berdasarkan Jumlah Dipinjam (Terpopuler)\n"
+             << "0. Kembali ke Menu Utama\n";
+        pilih = bacaBilangan("Pilihan: ");
+
+        if (pilih == 1) {
+            urutkanKode(buku);
+            cout << ">> Koleksi buku berhasil diurutkan berdasarkan Kode (A-Z).\n";
+            tampilBuku(buku);
+        } else if (pilih == 2) {
+            urutkanJudul(buku);
+            cout << ">> Koleksi buku berhasil diurutkan berdasarkan Judul (A-Z).\n";
+            tampilBuku(buku);
+        } else if (pilih == 3) {
+            urutkanDipinjam(buku);
+            cout << ">> Koleksi buku berhasil diurutkan berdasarkan Jumlah Dipinjam.\n";
+            tampilBuku(buku);
+        }
+    } while (pilih != 0);
+}
+
+// ============================================================================
+// MENU F7: LAPORAN REKAP PEMINJAMAN PER KATEGORI x BULAN (ARRAY 2D)
+// ============================================================================
+static void menuLaporanBulanan(const DaftarTransaksi& transaksi, const DaftarBuku& buku) {
+    int rekap[JML_KATEGORI][JML_BULAN];
+    const string namaKategori[JML_KATEGORI] = {
+        "Pemrograman", "Basis Data", "Jaringan", "Matematika", "Umum"
+    };
+
+    isiRekap(transaksi, buku, rekap);
+    tampilRekap(rekap, namaKategori);
+}
+
+// ============================================================================
+// MENU F8: REKAP TOTAL DENDA & RIWAYAT ANGGOTA REKURSIF
+// ============================================================================
+static void menuRekursiDendaRiwayat(const DaftarTransaksi& transaksi,
+                                    const DaftarAnggota& anggota) {
+    int pilih;
+    do {
+        cout << "\n--- Menu Total Denda & Riwayat Anggota (F8 - Rekursif) ---\n"
+             << "1. Tampilkan Total Denda Seluruh Transaksi (Rekursif)\n"
+             << "2. Tampilkan Riwayat & Total Denda Seorang Anggota (Rekursif)\n"
+             << "0. Kembali ke Menu Utama\n";
+        pilih = bacaBilangan("Pilihan: ");
+
+        if (pilih == 1) {
+            int totalDenda = totalDendaRekursif(transaksi.data, transaksi.n);
+            cout << "\n>> Jumlah seluruh transaksi tercatat : " << transaksi.n << " transaksi\n";
+            cout << ">> Total akumulasi denda keseluruhan  : Rp" << totalDenda << "\n";
+        } else if (pilih == 2) {
+            string idAg;
+            cout << "Masukkan ID Anggota (AG-xxx): ";
+            getline(cin, idAg);
+            tampilRiwayatAnggota(transaksi, anggota, idAg);
+        }
+    } while (pilih != 0);
+}
+
+// ============================================================================
+// MENU FITUR TAMBAHAN 3.1a: SIMPAN & MUAT DATA BERKAS TEKS (<fstream>)
+// ============================================================================
+static void menuBerkas(DaftarBuku& buku, DaftarAnggota& anggota,
+                       DaftarTransaksi& transaksi) {
+    int pilih;
+    do {
+        cout << "\n--- Menu Penyimpanan Berkas Teks (Fitur Tambahan <fstream>) ---\n"
+             << "1. Simpan Seluruh Data ke Berkas (sipus_data_*.txt)\n"
+             << "2. Muat Seluruh Data dari Berkas (sipus_data_*.txt)\n"
+             << "0. Kembali ke Menu Utama\n";
+        pilih = bacaBilangan("Pilihan: ");
+
+        if (pilih == 1) {
+            if (simpanSemuaData(buku, anggota, transaksi)) {
+                cout << ">> Berhasil menyimpan " << buku.n << " buku, "
+                     << anggota.n << " anggota, dan " << transaksi.n
+                     << " transaksi ke berkas teks.\n";
+            } else {
+                cout << ">> Gagal membuka berkas untuk penyimpanan.\n";
+            }
+        } else if (pilih == 2) {
+            if (muatSemuaData(buku, anggota, transaksi)) {
+                cout << ">> Berhasil memuat " << buku.n << " buku, "
+                     << anggota.n << " anggota, dan " << transaksi.n
+                     << " transaksi dari berkas teks.\n";
+            } else {
+                cout << ">> Berkas data belum ditemukan. Simpan data terlebih dahulu.\n";
+            }
+        }
+    } while (pilih != 0);
+}
+
 int main() {
     DaftarBuku buku;
     DaftarAnggota anggota;
@@ -270,7 +376,7 @@ int main() {
 
     int pilihan;
     do {
-        cout << "\n===== SiPus: Sistem Peminjaman Perpustakaan Mini (F1 - F5) =====\n"
+        cout << "\n===== SiPus: Sistem Peminjaman Perpustakaan Mini =====\n"
              << "1. Kelola Buku (F1)\n"
              << "2. Kelola Anggota (F2)\n"
              << "3. Daftar Buku\n"
@@ -278,18 +384,26 @@ int main() {
              << "5. Pinjam Buku (F3)\n"
              << "6. Kembalikan Buku & Riwayat Transaksi (F4)\n"
              << "7. Cari Buku (F5)\n"
+             << "8. Urutkan Buku (F6)\n"
+             << "9. Laporan Bulanan Kategori x Bulan (F7)\n"
+             << "10. Total Denda & Riwayat Anggota Rekursif (F8)\n"
+             << "11. Simpan / Muat Data Berkas (<fstream>)\n"
              << "0. Keluar\n";
         pilihan = bacaBilangan("Pilihan: ");
 
         switch (pilihan) {
-            case 1: menuBuku(buku, transaksi); break;
-            case 2: menuAnggota(anggota); break;
-            case 3: tampilBuku(buku); break;
-            case 4: tampilAnggota(anggota); break;
-            case 5: menuPinjam(transaksi, buku, anggota); break;
-            case 6: menuKembali(transaksi, buku, anggota); break;
-            case 7: menuCariBuku(buku); break;
-            case 0: cout << "Terima kasih telah menggunakan SiPus.\n"; break;
+            case 1:  menuBuku(buku, transaksi); break;
+            case 2:  menuAnggota(anggota); break;
+            case 3:  tampilBuku(buku); break;
+            case 4:  tampilAnggota(anggota); break;
+            case 5:  menuPinjam(transaksi, buku, anggota); break;
+            case 6:  menuKembali(transaksi, buku, anggota); break;
+            case 7:  menuCariBuku(buku); break;
+            case 8:  menuUrutkanBuku(buku); break;
+            case 9:  menuLaporanBulanan(transaksi, buku); break;
+            case 10: menuRekursiDendaRiwayat(transaksi, anggota); break;
+            case 11: menuBerkas(buku, anggota, transaksi); break;
+            case 0:  cout << "Terima kasih telah menggunakan SiPus.\n"; break;
             default: cout << ">> Pilihan menu tidak tersedia.\n"; break;
         }
     } while (pilihan != 0);

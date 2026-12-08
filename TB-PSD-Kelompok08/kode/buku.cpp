@@ -1,4 +1,4 @@
-// buku.cpp - Implementasi Modul Buku (F1: Kelola Buku & F5: Pencarian Buku)
+// buku.cpp - Implementasi Modul Buku (F1: Kelola Buku, F5: Pencarian, F6: Pengurutan Manual)
 #include <iostream>
 #include <iomanip>
 #include <cctype>
@@ -80,7 +80,7 @@ bool tambahBuku(DaftarBuku& d, const Buku& b) {
     if (b.judul.empty() || b.penulis.empty()) return false;
     if (b.kategori < 0 || b.kategori >= JML_KATEGORI) return false;
     if (b.tahun < 1900 || b.tahun > 2100) return false;
-    if (b.stok < 0) return false;
+    if (b.stok < 0 || b.totalDipinjam < 0) return false;
     if (cariKodeConst(d, b.kode) != nullptr) return false; // Tolak kode ganda
 
     if (d.n == d.kapasitas) {
@@ -235,7 +235,27 @@ void cariJudul(const DaftarBuku& d, const string& kata) {
     cout << "Total cocok: " << ditemukan << " buku.\n";
 }
 
-// Pengurutan manual (Selection Sort) menukar record Buku utuh berdasarkan kode menaik
+int binarySearchKode(const Buku arr[], int kiri, int kanan, const string& kode) {
+    if (kiri > kanan) {
+        return -1; // Basis 1: rentang pencarian habis, kode tidak ditemukan
+    }
+
+    int tengah = kiri + (kanan - kiri) / 2;
+
+    if (arr[tengah].kode == kode) {
+        return tengah; // Basis 2: kode ditemukan pada indeks tengah
+    }
+    if (arr[tengah].kode > kode) {
+        return binarySearchKode(arr, kiri, tengah - 1, kode); // Rekursi ke paruh kiri
+    }
+    return binarySearchKode(arr, tengah + 1, kanan, kode);     // Rekursi ke paruh kanan
+}
+
+// ============================================================================
+// F6: PENGURUTAN BUKU MANUAL (Tanpa std::sort, Menukar Record Buku Utuh)
+// ============================================================================
+
+// 1. Selection Sort berdasarkan kode buku menaik (A-Z)
 void urutkanKode(DaftarBuku& d) {
     for (int i = 0; i < d.n - 1; ++i) {
         int idxMin = i;
@@ -252,19 +272,41 @@ void urutkanKode(DaftarBuku& d) {
     }
 }
 
-// Binary search rekursif pada array Buku yang sudah terurut menaik berdasarkan kode
-int binarySearchKode(const Buku arr[], int kiri, int kanan, const string& kode) {
-    if (kiri > kanan) {
-        return -1; // Basis: rentang pencarian habis, kode tidak ditemukan
+// 2. Selection Sort berdasarkan judul buku menaik (case-insensitive, tie-breaker kode)
+void urutkanJudul(DaftarBuku& d) {
+    for (int i = 0; i < d.n - 1; ++i) {
+        int idxMin = i;
+        string judulMin = keHurufKecil(d.data[idxMin].judul);
+        for (int j = i + 1; j < d.n; ++j) {
+            string judulJ = keHurufKecil(d.data[j].judul);
+            if (judulJ < judulMin || (judulJ == judulMin && d.data[j].kode < d.data[idxMin].kode)) {
+                idxMin = j;
+                judulMin = judulJ;
+            }
+        }
+        if (idxMin != i) {
+            Buku sementara = d.data[i];
+            d.data[i] = d.data[idxMin];
+            d.data[idxMin] = sementara;
+        }
     }
+}
 
-    int tengah = kiri + (kanan - kiri) / 2;
-
-    if (arr[tengah].kode == kode) {
-        return tengah; // Basis: kode ditemukan pada indeks tengah
+// 3. Selection Sort berdasarkan jumlah dipinjam menurun (terpopuler di atas, tie-breaker kode)
+void urutkanDipinjam(DaftarBuku& d) {
+    for (int i = 0; i < d.n - 1; ++i) {
+        int idxMax = i;
+        for (int j = i + 1; j < d.n; ++j) {
+            if (d.data[j].totalDipinjam > d.data[idxMax].totalDipinjam ||
+               (d.data[j].totalDipinjam == d.data[idxMax].totalDipinjam &&
+                d.data[j].kode < d.data[idxMax].kode)) {
+                idxMax = j;
+            }
+        }
+        if (idxMax != i) {
+            Buku sementara = d.data[i];
+            d.data[i] = d.data[idxMax];
+            d.data[idxMax] = sementara;
+        }
     }
-    if (arr[tengah].kode > kode) {
-        return binarySearchKode(arr, kiri, tengah - 1, kode); // Rekursi ke paruh kiri
-    }
-    return binarySearchKode(arr, tengah + 1, kanan, kode);     // Rekursi ke paruh kanan
 }
