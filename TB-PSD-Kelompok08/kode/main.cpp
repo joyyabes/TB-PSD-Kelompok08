@@ -17,7 +17,7 @@ static int bacaBilangan(const string& prompt) {
         cout << ">> Masukan harus berupa angka. Silakan ulangi.\n";
         cin.clear();
         cin.ignore(numeric_limits<streamsize>::max(), '\n');
-    }
+    }  
 }
 
 static Tanggal bacaTanggal(const string& prompt) {
@@ -345,7 +345,7 @@ static void menuBerkas(DaftarBuku& buku, DaftarAnggota& anggota,
         pilih = bacaBilangan("Pilihan: ");
 
         if (pilih == 1) {
-            if (simpanSemuaData(buku, anggota, transaksi)) {
+            if (simpanSemuaData(buku, anggota, transaksi, "sipus_data")) { // <--- PERBAIKAN 1
                 cout << ">> Berhasil menyimpan " << buku.n << " buku, "
                      << anggota.n << " anggota, dan " << transaksi.n
                      << " transaksi ke berkas teks.\n";
@@ -353,7 +353,7 @@ static void menuBerkas(DaftarBuku& buku, DaftarAnggota& anggota,
                 cout << ">> Gagal membuka berkas untuk penyimpanan.\n";
             }
         } else if (pilih == 2) {
-            if (muatSemuaData(buku, anggota, transaksi)) {
+            if (muatSemuaData(buku, anggota, transaksi, "sipus_data")) { // <--- PERBAIKAN 1
                 cout << ">> Berhasil memuat " << buku.n << " buku, "
                      << anggota.n << " anggota, dan " << transaksi.n
                      << " transaksi dari berkas teks.\n";
@@ -362,6 +362,35 @@ static void menuBerkas(DaftarBuku& buku, DaftarAnggota& anggota,
             }
         }
     } while (pilih != 0);
+}
+
+static void muatDataAwal(DaftarBuku& buku, DaftarAnggota& anggota, DaftarTransaksi& transaksi) {
+    // 4 buku awal (kapasitas penuh 4/4 agar ekspansi 4 -> 8 teruji saat tambah buku ke-5)
+    tambahBuku(buku, {"BK-003", "Jaringan Komputer Dasar", "Andrew Tanenbaum", 2, 2020, 1, 0});
+    tambahBuku(buku, {"BK-001", "Algoritma dan Struktur Data", "Rinaldi Munir", 0, 2022, 3, 0});
+    tambahBuku(buku, {"BK-004", "Matematika Diskrit", "Kenneth Rosen", 3, 2019, 4, 0});
+    tambahBuku(buku, {"BK-002", "Sistem Basis Data", "Abdul Kadir", 1, 2021, 2, 0});
+
+    // 4 anggota awal (kapasitas penuh 4/4)
+    tambahAnggota(anggota, {"AG-001", "Joy Yabes", "Teknologi Informasi", 0});
+    tambahAnggota(anggota, {"AG-002", "Noel Tavaota Raya Duha", "Teknologi Informasi", 0});
+    tambahAnggota(anggota, {"AG-003", "Made Suryawan", "Teknik Elektro", 0});
+    tambahAnggota(anggota, {"AG-004", "Ni Luh Putu Ayu", "Ilmu Komputer", 0});
+
+    // Riwayat transaksi selesai (untuk laporan F7 & rekursi denda F8)
+    pinjamBuku(transaksi, buku, anggota, "AG-002", "BK-001", {10, 10, 2026});
+    kembalikanBuku(transaksi, buku, anggota, 1, {17, 10, 2026}); // Tepat waktu (Rp0)
+
+    pinjamBuku(transaksi, buku, anggota, "AG-003", "BK-001", {5, 11, 2026});
+    kembalikanBuku(transaksi, buku, anggota, 2, {15, 11, 2026}); // Telat 3 hari (Rp3.000)
+
+    pinjamBuku(transaksi, buku, anggota, "AG-002", "BK-002", {12, 11, 2026});
+    kembalikanBuku(transaksi, buku, anggota, 3, {21, 11, 2026}); // Telat 2 hari (Rp2.000)
+
+    // 3 peminjaman aktif pada AG-001 (batas maksimal 3 & stok BK-003 menjadi 0)
+    pinjamBuku(transaksi, buku, anggota, "AG-001", "BK-001", {1, 12, 2026});
+    pinjamBuku(transaksi, buku, anggota, "AG-001", "BK-002", {2, 12, 2026});
+    pinjamBuku(transaksi, buku, anggota, "AG-001", "BK-003", {3, 12, 2026});
 }
 
 int main() {
@@ -373,6 +402,9 @@ int main() {
     inisialisasi(buku, KAPASITAS_AWAL);
     inisialisasi(anggota, KAPASITAS_AWAL);
     inisialisasi(transaksi, KAPASITAS_AWAL);
+
+    // Isi data awal otomatis saat program dijalankan
+    muatDataAwal(buku, anggota, transaksi); // <--- PERBAIKAN 2
 
     int pilihan;
     do {
